@@ -1,0 +1,13 @@
+./arrow.go
+./client.go
+./errors.go
+./execute_query.go
+./implicit_session_core.go
+./result.go
+./result_closer.go
+./result_set.go
+./row.go
+./session.go
+./session_core.go
+./session_status.go
+./transaction.go

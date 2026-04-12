@@ -1,0 +1,478 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Transport Card Payment Authorization API",
+    "version": "1.0.0",
+    "description": "REST API сервера авторизации платежей транспортными картами."
+  },
+  "tags": [
+    {
+      "name": "system",
+      "description": "Служебные методы проверки состояния API"
+    },
+    {
+      "name": "auth",
+      "description": "Авторизация пользователей и получение JWT"
+    },
+    {
+      "name": "users",
+      "description": "CRUD операции над пользователями"
+    },
+    {
+      "name": "keys",
+      "description": "CRUD операции над ключами карт"
+    },
+    {
+      "name": "cards",
+      "description": "CRUD операции над транспортными картами"
+    },
+    {
+      "name": "terminals",
+      "description": "CRUD операции над терминалами"
+    },
+    {
+      "name": "transactions",
+      "description": "CRUD операции над транзакциями"
+    },
+    {
+      "name": "terminal",
+      "description": "Специализированные методы терминала"
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://localhost:8888/api/v1"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "login": { "type": "string", "example": "admin" },
+          "password": { "type": "string", "example": "admin123" }
+        },
+        "required": ["login", "password"]
+      },
+      "UserRequest": {
+        "type": "object",
+        "properties": {
+          "login": { "type": "string", "example": "new_user" },
+          "full_name": { "type": "string", "example": "Новый Пользователь" },
+          "password": { "type": "string", "example": "secret123" },
+          "role": { "type": "string", "example": "user", "enum": ["admin", "user"] }
+        },
+        "required": ["login", "full_name", "password", "role"]
+      },
+      "KeyRequest": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "example": "Основной ключ" },
+          "version": { "type": "string", "example": "1.0" },
+          "key_value": { "type": "string", "example": "A1B2C3D4E5F60708" },
+          "description": { "type": "string", "example": "Ключ для карт MIFARE" },
+          "is_active": { "type": "boolean", "example": true }
+        },
+        "required": ["name", "version", "key_value", "is_active"]
+      },
+      "CardRequest": {
+        "type": "object",
+        "properties": {
+          "card_number": { "type": "string", "example": "CARD-0100" },
+          "owner_name": { "type": "string", "example": "Иван Иванов" },
+          "balance": { "type": "number", "example": 500 },
+          "is_blocked": { "type": "boolean", "example": false },
+          "expires_at": { "type": "string", "format": "date-time", "example": "2030-01-01T00:00:00Z" },
+          "key_id": { "type": "integer", "example": 1 }
+        },
+        "required": ["card_number", "owner_name", "balance", "is_blocked", "key_id"]
+      },
+      "TerminalRequest": {
+        "type": "object",
+        "properties": {
+          "serial_number": { "type": "string", "example": "TERM-010" },
+          "name": { "type": "string", "example": "Терминал автобуса №10" },
+          "address": { "type": "string", "example": "г. Москва, маршрут №10" },
+          "description": { "type": "string", "example": "Тестовый терминал" },
+          "is_active": { "type": "boolean", "example": true }
+        },
+        "required": ["serial_number", "name", "address", "is_active"]
+      },
+      "TransactionRequest": {
+        "type": "object",
+        "properties": {
+          "amount": { "type": "number", "example": 45 },
+          "card_id": { "type": "integer", "example": 1 },
+          "terminal_id": { "type": "integer", "example": 1 },
+          "status": { "type": "string", "example": "approved" },
+          "authorization_message": { "type": "string", "example": "Транзакция успешно авторизована" }
+        },
+        "required": ["amount", "card_id", "terminal_id", "status", "authorization_message"]
+      },
+      "TerminalAuthorizeRequest": {
+        "type": "object",
+        "properties": {
+          "card_number": { "type": "string", "example": "CARD-0001" },
+          "terminal_serial": { "type": "string", "example": "TERM-001" },
+          "amount": { "type": "number", "example": 75 }
+        },
+        "required": ["card_number", "terminal_serial", "amount"]
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Проверка состояния API",
+        "tags": ["system"],
+        "responses": {
+          "200": {
+            "description": "Сервис работает"
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Вход пользователя по логину и паролю",
+        "tags": ["auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Успешный вход" },
+          "401": { "description": "Неверные учётные данные" }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "Получить список пользователей",
+        "tags": ["users"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Список пользователей" } }
+      },
+      "post": {
+        "summary": "Создать пользователя",
+        "tags": ["users"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRequest"
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Пользователь создан" } }
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "summary": "Получить пользователя по ID",
+        "tags": ["users"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Пользователь найден" } }
+      },
+      "put": {
+        "summary": "Обновить пользователя",
+        "tags": ["users"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRequest"
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Пользователь обновлён" } }
+      },
+      "delete": {
+        "summary": "Удалить пользователя",
+        "tags": ["users"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Пользователь удалён" } }
+      }
+    },
+    "/keys": {
+      "get": {
+        "summary": "Получить список ключей",
+        "tags": ["keys"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Список ключей" } }
+      },
+      "post": {
+        "summary": "Создать ключ",
+        "tags": ["keys"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyRequest"
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Ключ создан" } }
+      }
+    },
+    "/keys/{id}": {
+      "get": {
+        "summary": "Получить ключ по ID",
+        "tags": ["keys"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Ключ найден" } }
+      },
+      "put": {
+        "summary": "Обновить ключ",
+        "tags": ["keys"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyRequest"
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Ключ обновлён" } }
+      },
+      "delete": {
+        "summary": "Удалить ключ",
+        "tags": ["keys"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Ключ удалён" } }
+      }
+    },
+    "/cards": {
+      "get": {
+        "summary": "Получить список карт",
+        "tags": ["cards"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Список карт" } }
+      },
+      "post": {
+        "summary": "Создать карту",
+        "tags": ["cards"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardRequest"
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Карта создана" } }
+      }
+    },
+    "/cards/{id}": {
+      "get": {
+        "summary": "Получить карту по ID",
+        "tags": ["cards"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Карта найдена" } }
+      },
+      "put": {
+        "summary": "Обновить карту",
+        "tags": ["cards"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardRequest"
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Карта обновлена" } }
+      },
+      "delete": {
+        "summary": "Удалить карту",
+        "tags": ["cards"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Карта удалена" } }
+      }
+    },
+    "/terminals": {
+      "get": {
+        "summary": "Получить список терминалов",
+        "tags": ["terminals"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Список терминалов" } }
+      },
+      "post": {
+        "summary": "Создать терминал",
+        "tags": ["terminals"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TerminalRequest"
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Терминал создан" } }
+      }
+    },
+    "/terminals/{id}": {
+      "get": {
+        "summary": "Получить терминал по ID",
+        "tags": ["terminals"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Терминал найден" } }
+      },
+      "put": {
+        "summary": "Обновить терминал",
+        "tags": ["terminals"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TerminalRequest"
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Терминал обновлён" } }
+      },
+      "delete": {
+        "summary": "Удалить терминал",
+        "tags": ["terminals"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Терминал удалён" } }
+      }
+    },
+    "/transactions": {
+      "get": {
+        "summary": "Получить список транзакций",
+        "tags": ["transactions"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Список транзакций" } }
+      },
+      "post": {
+        "summary": "Создать транзакцию вручную",
+        "tags": ["transactions"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionRequest"
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Транзакция создана" } }
+      }
+    },
+    "/transactions/{id}": {
+      "get": {
+        "summary": "Получить транзакцию по ID",
+        "tags": ["transactions"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Транзакция найдена" } }
+      },
+      "put": {
+        "summary": "Обновить транзакцию",
+        "tags": ["transactions"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionRequest"
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Транзакция обновлена" } }
+      },
+      "delete": {
+        "summary": "Удалить транзакцию",
+        "tags": ["transactions"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "Транзакция удалена" } }
+      }
+    },
+    "/terminal/authorize": {
+      "post": {
+        "summary": "Авторизация платежной транзакции на терминале",
+        "tags": ["terminal"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TerminalAuthorizeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Результат авторизации" }
+        }
+      }
+    },
+    "/terminal/keys": {
+      "get": {
+        "summary": "Загрузка ключей на терминал",
+        "tags": ["terminal"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Список ключей" }
+        }
+      }
+    }
+  }
+}

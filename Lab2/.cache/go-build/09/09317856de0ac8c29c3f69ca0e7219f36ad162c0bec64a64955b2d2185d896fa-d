@@ -1,0 +1,10 @@
+./auto_declare.go
+./bind.go
+./errors.go
+./noop.go
+./numeric_args.go
+./params.go
+./positional_args.go
+./sql_lexer.go
+./table_path_prefix.go
+./wide_time_types.go

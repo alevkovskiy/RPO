@@ -1,0 +1,8 @@
+./alter_topic.go
+./client.go
+./controlplane_types.go
+./create_topic.go
+./describe_consumer.go
+./describe_topic.go
+./drop_topic.go
+./update_offset_in_transaction.go

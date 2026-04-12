@@ -1,0 +1,4 @@
+./batch_options.go
+./doc.go
+./errors.go
+./reader.go

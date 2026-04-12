@@ -1,0 +1,16 @@
+# test log
+getenv GOTMPDIR
+getenv TMPDIR
+open ../../migrations/00001_init_schema.sql
+open ../../migrations/00002_seed_data.sql
+open /var/folders/rt/50prvq5528d4kbbn_lc38_yc0000gn/T
+getenv GOTMPDIR
+getenv TMPDIR
+open ../../migrations/00001_init_schema.sql
+open ../../migrations/00002_seed_data.sql
+open /var/folders/rt/50prvq5528d4kbbn_lc38_yc0000gn/T
+getenv GOTMPDIR
+getenv TMPDIR
+open ../../migrations/00001_init_schema.sql
+open ../../migrations/00002_seed_data.sql
+open /var/folders/rt/50prvq5528d4kbbn_lc38_yc0000gn/T

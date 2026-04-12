@@ -1,0 +1,9 @@
+./driver_clickhouse.go
+./driver_mssql.go
+./driver_mysql.go
+./driver_postgres.go
+./driver_sqlite3.go
+./driver_turso.go
+./driver_vertica.go
+./driver_ydb.go
+./main.go

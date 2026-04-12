@@ -1,0 +1,7 @@
+./apache_arrow.go
+./client.go
+./errors.go
+./execute_options.go
+./result.go
+./session.go
+./transaction.go

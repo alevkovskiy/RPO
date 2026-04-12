@@ -1,0 +1,16 @@
+./arch_darwin.go
+./boottime_darwin.go
+./doc.go
+./host_darwin.go
+./kernel_darwin.go
+./load_average_darwin.go
+./memory_darwin.go
+./os_darwin.go
+./process_darwin.go
+./syscall_darwin.go
+./ztypes_darwin.go
+_cgo_gotypes.go
+machineid_darwin.cgo1.go
+process_cgo_darwin.cgo1.go
+syscall_cgo_darwin.cgo1.go
+_cgo_import.go

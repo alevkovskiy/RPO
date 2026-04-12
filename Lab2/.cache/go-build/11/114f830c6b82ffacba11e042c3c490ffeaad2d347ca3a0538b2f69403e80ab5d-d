@@ -1,0 +1,9 @@
+./delete.go
+./diff.go
+./filter.go
+./keys.go
+./map.go
+./sort_copy.go
+./split.go
+./transform.go
+./uniq.go

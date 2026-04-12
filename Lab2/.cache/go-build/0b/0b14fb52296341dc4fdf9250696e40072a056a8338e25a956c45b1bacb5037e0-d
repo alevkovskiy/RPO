@@ -1,0 +1,10 @@
+package darwin
+//go:cgo_import_dynamic __error __error ""
+//go:cgo_import_dynamic gethostuuid gethostuuid ""
+//go:cgo_import_dynamic host_statistics host_statistics ""
+//go:cgo_import_dynamic host_statistics64 host_statistics64 ""
+//go:cgo_import_dynamic mach_host_self mach_host_self ""
+//go:cgo_import_dynamic proc_pidinfo proc_pidinfo ""
+//go:cgo_import_dynamic sysconf sysconf ""
+//go:cgo_import_dynamic uuid_unparse_upper uuid_unparse_upper ""
+//go:cgo_import_dynamic _ _ "/usr/lib/libSystem.B.dylib"

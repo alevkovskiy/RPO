@@ -1,0 +1,6 @@
+./card.go
+./doc.go
+./key.go
+./terminal.go
+./transaction.go
+./user.go

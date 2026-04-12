@@ -1,0 +1,16 @@
+./batch.go
+./commit_range.go
+./committer.go
+./const.go
+./decoders.go
+./errors.go
+./init_message.go
+./message.go
+./message_content_pool.go
+./one_time_reader.go
+./partition_session_storage.go
+./raw_topicreader_stream.go
+./read_partition_session.go
+./read_selector.go
+./reader_id.go
+./split_batches.go

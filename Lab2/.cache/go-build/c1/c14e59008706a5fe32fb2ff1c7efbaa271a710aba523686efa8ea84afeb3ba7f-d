@@ -1,0 +1,12 @@
+./builder.go
+./dict.go
+./list.go
+./optional.go
+./parameters.go
+./pg.go
+./set.go
+./struct.go
+./tuple.go
+./variant.go
+./variant_struct.go
+./variant_tuple.go

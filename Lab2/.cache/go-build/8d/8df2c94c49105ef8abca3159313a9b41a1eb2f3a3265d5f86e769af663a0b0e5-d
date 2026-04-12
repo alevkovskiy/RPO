@@ -1,0 +1,6 @@
+./data.go
+./errors.go
+./indexed.go
+./named.go
+./struct.go
+./struct_options.go
